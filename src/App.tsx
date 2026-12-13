@@ -1,35 +1,52 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {Form} from './Form'
 import './App.css'
 
-export interface FoodItem {
-    id: string;
-    name: string;
-    expiryDate: string;
-    isUsed: boolean;
-  }
-
-  let nextId = 0;
+let nextId = 0;
 function App() {
+
 
   const [items, setItems] = useState<FoodItem[]>([])
   const [itemName, setName] = useState('')
   const [expiry, setExpiryDate] = useState('');
+//   useEffect(() => {
+//   console.table(items);
+// }, [items]);
   function handleClick() {
     setItems(
       [...items,
       {
-        id: crypto.randomUUID(),
+        id: Date.now().toString(), //crypto.randomUUID(),
         name: itemName,
         expiryDate: expiry,
         isUsed: false
       }]);
   }
-  const listItems = items.map(item =>
-    <div>
-      <li>{item.name} </br>
-      {item.expiryDate}</li></div>
+
+  function toggleUsed(id: string) {
+
+    const itemUsed = items.map(item => {
+      if(item.id !== id)
+      {
+        return item;
+      }
+      else{
+        return {
+          ...item,
+          isUsed: !item.isUsed,
+        };
+      }
+    })
     
+    setItems(itemUsed);
+  }
+  const listItems = items.map(item =>
+    <div key={item.id}>
+      <li>{item.name} <br />
+      {item.expiryDate}
+      <div><input type="checkbox" checked={item.isUsed} onChange={
+        () => {toggleUsed(item.id); }}/></div></li>
+    </div>
   );
 
   return(
